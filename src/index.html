@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlaxxJAM</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><img src="assets/logo-256.png" alt=""><span>Slaxx<b>JAM</b></span></div>
+    <div class="grp">
+      <button class="ib" id="btnNew" data-i18n-tip="tip.new"><i data-ic="file"></i></button>
+      <button class="ib" id="btnOpen" data-i18n-tip="tip.open"><i data-ic="folder"></i></button>
+      <button class="ib" id="btnSave" data-i18n-tip="tip.save"><i data-ic="save"></i></button>
+      <button class="ib" id="btnExport" data-i18n-tip="tip.export"><i data-ic="export"></i><span class="lbl" data-i18n="btn.export"></span></button>
+    </div>
+    <div class="sep"></div>
+    <div class="grp">
+      <button class="ib" id="btnUndo" data-i18n-tip="tip.undo"><i data-ic="undo"></i></button>
+      <button class="ib" id="btnRedo" data-i18n-tip="tip.redo"><i data-ic="redo"></i></button>
+    </div>
+    <div class="grow"></div>
+    <div class="transport">
+      <button class="ib" id="btnHome" data-i18n-tip="tip.home"><i data-ic="home"></i></button>
+      <button class="ib" id="btnPlay" data-i18n-tip="tip.play"><i data-ic="play"></i></button>
+      <button class="ib" id="btnStop" data-i18n-tip="tip.stop"><i data-ic="stop"></i></button>
+      <button class="ib" id="btnLoop" data-i18n-tip="tip.loop"><i data-ic="loop"></i></button>
+      <button class="ib" id="btnMetro" data-i18n-tip="tip.metro"><i data-ic="metro"></i></button>
+    </div>
+    <div class="lcd" data-i18n-tip="tip.lcd"><b id="lcdBars">001.1.000</b><small id="lcdTime">00:00.000</small></div>
+    <div class="bpmbox">
+      <label>BPM</label>
+      <input type="number" id="bpm" min="20" max="400" step="0.01" value="120">
+      <button class="ib" id="btnTap" data-i18n-tip="tip.tap">TAP</button>
+      <button class="ib" id="btnBpmFromSample" data-i18n-tip="tip.bpmSample"><i data-ic="wand"></i></button>
+      <select id="sig" data-i18n-tip="tip.sig">
+        <option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option>
+        <option value="5">5/4</option><option value="6">6/4</option><option value="7">7/4</option>
+      </select>
+    </div>
+    <div class="grow"></div>
+    <div class="grp">
+      <button class="ib" id="btnHelp" data-i18n-tip="tip.help"><i data-ic="help"></i></button>
+      <button class="ib" id="btnHistory" data-i18n-tip="tip.history"><i data-ic="history"></i></button>
+      <button class="ib" id="btnInfo" data-i18n-tip="tip.info"><i data-ic="info"></i></button>
+      <button class="ib" id="btnSettings" data-i18n-tip="tip.settings"><i data-ic="gear"></i></button>
+      <button class="ib" id="btnLang" data-i18n-tip="tip.lang">DE</button>
+      <button class="ib" id="btnTheme" data-i18n-tip="tip.theme"><i data-ic="moon"></i></button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="ib" id="btnSnap" data-i18n-tip="tip.snap"><i data-ic="magnet"></i><span class="lbl" data-i18n="tb.snap"></span></button>
+    <select id="grid" data-i18n-tip="tip.grid">
+      <option value="bar" data-i18n="grid.bar"></option>
+      <option value="2">1/2</option>
+      <option value="1" selected>1/4</option>
+      <option value="0.5">1/8</option>
+      <option value="0.25">1/16</option>
+    </select>
+    <div class="sep"></div>
+    <button class="ib" id="btnStretch" data-i18n-tip="tip.stretchAll"><i data-ic="stretch"></i><span class="lbl" data-i18n="tb.stretch"></span></button>
+    <button class="ib" id="btnAutoBpm" data-i18n-tip="tip.autoBpm"><i data-ic="auto"></i><span class="lbl" data-i18n="tb.autoBpm"></span></button>
+    <div class="sep"></div>
+    <button class="ib" id="btnSplit" data-i18n-tip="tip.split"><i data-ic="scissors"></i></button>
+    <button class="ib" id="btnDup" data-i18n-tip="tip.dup"><i data-ic="copy"></i></button>
+    <button class="ib" id="btnDel" data-i18n-tip="tip.del"><i data-ic="trash"></i></button>
+    <div class="sep"></div>
+    <span class="mlbl" data-i18n="tb.zoom"></span>
+    <button class="ib small" id="btnZoomOut" data-i18n-tip="tip.zoomOut"><i data-ic="minus"></i></button>
+    <button class="ib small" id="btnZoomFit" data-i18n-tip="tip.zoomFit"><i data-ic="fit"></i></button>
+    <button class="ib small" id="btnZoomIn" data-i18n-tip="tip.zoomIn"><i data-ic="plus"></i></button>
+    <button class="ib small" id="btnFollow" data-i18n-tip="tip.follow"><i data-ic="follow"></i></button>
+    <div class="grow"></div>
+    <div class="master">
+      <span class="mlbl">Master</span>
+      <input type="range" id="masterVol" min="-40" max="6" step="0.5" value="0" data-i18n-tip="tip.master">
+      <span class="mlbl" id="masterVal" style="width:46px">0.0 dB</span>
+      <div class="mmeter"><div><i id="mmL"></i></div><div><i id="mmR"></i></div></div>
+    </div>
+  </div>
+
+  <main>
+    <aside id="browser">
+      <div class="tabs">
+        <button class="on" data-tab="pool"><i data-ic="music"></i><span data-i18n="br.pool"></span></button>
+        <button data-tab="files"><i data-ic="folder"></i><span data-i18n="br.files"></span></button>
+      </div>
+      <div class="tabpane" id="paneP">
+        <div class="bhead">
+          <button class="btn small primary" id="btnImport"><i data-ic="import"></i><span data-i18n="br.import"></span></button>
+          <span class="grow"></span>
+          <button class="ib small" id="btnPoolClean" data-i18n-tip="tip.poolClean"><i data-ic="broom"></i></button>
+        </div>
+        <div class="blist" id="poolList"></div>
+      </div>
+      <div class="tabpane" id="paneF" hidden>
+        <div class="quick" id="quickDirs"></div>
+        <div class="bhead">
+          <button class="ib small" id="btnUp" data-i18n-tip="tip.up"><i data-ic="up"></i></button>
+          <span class="path" id="curPath"></span>
+          <button class="ib small" id="btnPickDir" data-i18n-tip="tip.pickDir"><i data-ic="folder"></i></button>
+        </div>
+        <div class="blist" id="fileList"></div>
+      </div>
+    </aside>
+
+    <section id="arrange">
+      <div id="tlarea">
+        <div id="heads">
+          <div id="headsTop"><span data-i18n="tr.tracks"></span><span class="cnt" id="trackCount"></span></div>
+          <div id="headsScroll"><div id="headsInner"></div></div>
+          <div id="headsBottom">
+            <button class="ib" id="btnAddTrack" data-i18n-tip="tip.addTrack">+</button>
+            <button class="ib" id="btnDelTrack" data-i18n-tip="tip.delTrack">−</button>
+            <small data-i18n="tr.max"></small>
+          </div>
+        </div>
+        <div id="tlwrap">
+          <div id="tlspacer"></div>
+          <canvas id="tl"></canvas>
+        </div>
+      </div>
+      <div id="inspector"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="stFile"></span>
+    <span id="stBusy" class="busy" hidden><span class="spin"></span><span id="stBusyText"></span></span>
+    <span class="grow"></span>
+    <span id="stErr" class="err"></span>
+    <span id="stDev"></span>
+    <span>Done by IT-DUMMKOPFEN</span>
+  </footer>
+</div>
+
+<div id="toasts"></div>
+<div id="tooltip" hidden></div>
+<div id="ghost" hidden></div>
+<div id="ctx" hidden></div>
+<div id="modalRoot"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/app.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

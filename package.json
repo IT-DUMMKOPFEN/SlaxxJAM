@@ -1,0 +1,17 @@
+{
+  "name": "slaxxjam",
+  "version": "1.0.0",
+  "description": "SlaxxJAM – Musik-App / DAW für Samples und Loops",
+  "author": "IT-DUMMKOPFEN",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "ffmpeg": "node scripts/fetch-ffmpeg.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

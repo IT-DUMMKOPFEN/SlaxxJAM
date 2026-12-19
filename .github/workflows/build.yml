@@ -1,0 +1,127 @@
+name: Build SlaxxJAM
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS-AppleSilicon
+            bundles: app,dmg
+          - os: windows-latest
+            name: Windows
+            bundles: nsis
+          - os: ubuntu-22.04
+            name: Linux-AppImage
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev libasound2-dev libpulse-dev libclang-dev clang patchelf file xvfb
+
+      - name: Windows – libclang for bindgen
+        if: runner.os == 'Windows'
+        shell: bash
+        run: echo "LIBCLANG_PATH=C:\\Program Files\\LLVM\\bin" >> $GITHUB_ENV
+
+      - name: Install Tauri CLI
+        run: npm install
+
+      - name: Download FFmpeg
+        run: node scripts/fetch-ffmpeg.mjs
+
+      - name: Build
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Self test (import, tempo, stretch, project, WAV/MP3/MP4 export)
+        shell: bash
+        run: |
+          export SLAXX_SMOKE="$PWD/smoke.json"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            timeout 300 xvfb-run -a ./src-tauri/target/release/slaxxjam || true
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            perl -e 'alarm 300; exec @ARGV' ./src-tauri/target/release/bundle/macos/SlaxxJAM.app/Contents/MacOS/slaxxjam || true
+          else
+            timeout 300 ./src-tauri/target/release/slaxxjam.exe || true
+          fi
+          node -e "const r=require('./smoke.json'); console.log(JSON.stringify(r,null,2)); process.exit(r.ok ? 0 : 1)"
+
+      - name: Collect files
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          B=src-tauri/target/release/bundle
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp $B/dmg/*.dmg "out/SlaxxJAM-$VERSION-macOS-AppleSilicon.dmg"
+            ditto -c -k --keepParent "$B/macos/SlaxxJAM.app" "out/SlaxxJAM-$VERSION-macOS-AppleSilicon.zip"
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            cp $B/nsis/*.exe "out/SlaxxJAM-$VERSION-Windows-Setup.exe"
+            mkdir -p portable
+            cp src-tauri/target/release/slaxxjam.exe portable/SlaxxJAM.exe
+            cp src-tauri/target/release/ffmpeg.exe portable/ffmpeg.exe
+            (cd portable && 7z a -tzip "../out/SlaxxJAM-$VERSION-Windows-Portable.zip" SlaxxJAM.exe ffmpeg.exe > /dev/null)
+          else
+            cp $B/appimage/*.AppImage "out/SlaxxJAM-$VERSION-Linux-x86_64.AppImage"
+            chmod +x out/*.AppImage
+            cp $B/deb/*.deb "out/SlaxxJAM-$VERSION-Linux-amd64.deb" || true
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlaxxJAM-${{ matrix.name }}
+          path: out/*
+          retention-days: 14
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          name: SlaxxJAM ${{ github.ref_name }}
+          body: |
+            SlaxxJAM ${{ github.ref_name }} – Done by IT-DUMMKOPFEN
+
+            **macOS (Apple Silicon):** DMG öffnen, SlaxxJAM in „Programme“ ziehen. Weil die App nicht notarisiert ist, einmalig im Terminal:
+            `xattr -cr /Applications/SlaxxJAM.app`
+            **Windows 11:** Setup.exe (Installer) oder Portable.zip (entpacken, SlaxxJAM.exe starten – ffmpeg.exe muss daneben liegen).
+            **Linux:** AppImage ausführbar machen (`chmod +x`) und starten – oder das .deb-Paket (Debian/Ubuntu/Mint) installieren.
+
+            ---
+            **macOS (Apple Silicon):** open the DMG and drag SlaxxJAM to “Applications”. Not notarized – run once: `xattr -cr /Applications/SlaxxJAM.app`
+            **Windows 11:** Setup.exe (installer) or Portable.zip (unzip and start SlaxxJAM.exe – keep ffmpeg.exe next to it).
+            **Linux:** make the AppImage executable (`chmod +x`) and start it – or install the .deb package (Debian/Ubuntu/Mint).
