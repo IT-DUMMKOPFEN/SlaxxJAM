@@ -374,7 +374,9 @@ fn reveal(path: String) -> Result<(), String> {
 
 /// CI self test (SLAXX_SMOKE=<result.json>): decode, tempo, stretch,
 /// project round trip and all three export formats.
-fn smoke(engine: Arc<Engine>, cache: PathBuf) -> Value {
+fn smoke(cache: PathBuf) -> Value {
+    // own engine instance: the user interface also talks to the main engine
+    let engine = Engine::new(Arc::new(Store::default()));
     let mut steps = serde_json::Map::new();
     let mut ok = true;
     let mut step = |name: &str, r: Result<Value, String>| {
@@ -490,9 +492,8 @@ fn main() {
                 let _ = engine.app.set(app.handle().clone());
                 app.manage(AppState { engine: engine.clone(), cancel: Arc::new(AtomicBool::new(false)), cache: cache.clone(), launch_file: Mutex::new(launch) });
                 if let Ok(out) = std::env::var("SLAXX_SMOKE") {
-                    let engine = engine.clone();
                     std::thread::spawn(move || {
-                        let r = smoke(engine, cache);
+                        let r = smoke(cache);
                         let ok = r["ok"].as_bool().unwrap_or(false);
                         let _ = std::fs::write(&out, serde_json::to_string_pretty(&r).unwrap_or_default());
                         std::process::exit(if ok { 0 } else { 1 });
