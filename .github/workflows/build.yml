@@ -101,9 +101,13 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+      - name: Version
+        id: ver
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -112,9 +116,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
-          name: SlaxxJAM ${{ github.ref_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: SlaxxJAM ${{ steps.ver.outputs.tag }}
           body: |
-            SlaxxJAM ${{ github.ref_name }} – Done by IT-DUMMKOPFEN
+            SlaxxJAM ${{ steps.ver.outputs.tag }} – Done by IT-DUMMKOPFEN
 
             **macOS (Apple Silicon):** DMG öffnen, SlaxxJAM in „Programme“ ziehen. Weil die App nicht notarisiert ist, einmalig im Terminal:
             `xattr -cr /Applications/SlaxxJAM.app`
